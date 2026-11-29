@@ -12,6 +12,13 @@ require_once __DIR__ . '/nilai_kriteria.php';
 
 $db = db();
 
+foreach (['v_ranking', 'v_hasil_moora', 'v_normalisasi', 'v_denominator', 'v_matriks_keputusan'] as $view) {
+    $db->exec('DROP VIEW IF EXISTS ' . $view);
+}
+foreach (['cache', 'cache_locks', 'failed_jobs', 'jobs', 'job_batches', 'migrations', 'password_reset_tokens', 'sessions'] as $tabel) {
+    $db->exec('DROP TABLE IF EXISTS ' . $tabel);
+}
+
 $db->exec("CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(255) NOT NULL,
