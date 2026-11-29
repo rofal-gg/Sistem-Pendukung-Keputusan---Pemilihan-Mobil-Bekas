@@ -40,7 +40,14 @@ ob_start(); ?>
 <div class="card card-soft">
     <div class="table-responsive">
         <table class="table table-modern mb-0 align-middle small">
-            <thead><tr><th class="ps-4">Kode</th><th>Mobil</th><th>Jenis</th><th>Tahun</th><th>Nilai K1–K7</th><th class="text-end pe-4">Aksi</th></tr></thead>
+            <thead>
+                <tr>
+                    <th class="ps-4">Kode</th><th>Mobil</th><th>Jenis</th><th>Tahun</th>
+                    <th>Harga</th><th>Kapasitas Mesin</th><th>Kapasitas Penumpang</th>
+                    <th>Jarak Tempuh</th><th>Transmisi</th><th>Kepemilikan</th><th>Asuransi</th>
+                    <th>Nilai K1–K7</th><th class="text-end pe-4">Aksi</th>
+                </tr>
+            </thead>
             <tbody>
                 <?php if ($mobil): ?>
                     <?php foreach ($mobil as $m): ?>
@@ -50,6 +57,13 @@ ob_start(); ?>
                             <td class="fw-semibold"><?= e($m['nama_mobil']) ?><div class="text-secondary"><?= e($m['merek']) ?></div></td>
                             <td><?= e($m['nama_jenis']) ?></td>
                             <td><?= e($m['tahun_produksi']) ?></td>
+                            <td><?= nf($m['harga_juta'], 0) ?> jt</td>
+                            <td><?= nf($m['kapasitas_mesin_cc'], 0) ?> cc</td>
+                            <td><?= e($m['kapasitas_penumpang']) ?> orang</td>
+                            <td><?= nf($m['jarak_tempuh_km'], 0) ?> km</td>
+                            <td><?= e($m['transmisi']) ?></td>
+                            <td><?= e($m['kepemilikan']) ?></td>
+                            <td><?= e($m['asuransi']) ?></td>
                             <td><span class="badge <?= $lengkap ? 'badge-benefit' : 'badge-cost' ?>"><?= $lengkap ? 'Lengkap' : 'Belum lengkap' ?></span></td>
                             <td class="text-end pe-4">
                                 <a href="<?= e(u('saya/mobil/edit', ['id' => $m['id']])) ?>" class="btn btn-sm btn-outline-primary rounded-3">Ubah</a>
@@ -61,7 +75,7 @@ ob_start(); ?>
                         </tr>
                     <?php endforeach; ?>
                 <?php else: ?>
-                    <tr><td colspan="6" class="empty-state">Belum ada mobil. Tambahkan mobil pertama Anda.</td></tr>
+                    <tr><td colspan="13" class="empty-state">Belum ada mobil. Tambahkan mobil pertama Anda.</td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
