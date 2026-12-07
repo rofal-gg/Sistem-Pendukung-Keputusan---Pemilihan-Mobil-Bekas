@@ -20,7 +20,7 @@
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Kode alternatif</label>
-                    <input name="kode_alternatif" class="form-control" value="<?= e(old('kode_alternatif', $item['kode_alternatif'] ?? '')) ?>" required>
+                    <input name="kode_alternatif" class="form-control" maxlength="3" pattern="[A-Z][0-9]{2}" placeholder="A01" title="1 huruf kapital diikuti 2 angka, misalnya A01" value="<?= e(old('kode_alternatif', $item['kode_alternatif'] ?? '')) ?>" required>
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Nama mobil</label>
@@ -86,7 +86,8 @@
         <div class="card-body p-4">
             <p class="text-secondary small mb-3">
                 Nilai K1–K7 dihitung otomatis dari data mobil di atas. Anda tidak perlu mengisi nilai kriteria manual;
-                nama, jenis, dan bobot kriteria tetap mengikuti jurnal acuan.
+                nama, jenis, dan bobot kriteria tetap mengikuti jurnal acuan. Ambang konversi K5–K7 dapat diatur
+                melalui menu Range Kriteria.
             </p>
             <div class="row g-2 small text-secondary">
                 <div class="col-md-4">K1 Harga ← Harga (juta rupiah)</div>

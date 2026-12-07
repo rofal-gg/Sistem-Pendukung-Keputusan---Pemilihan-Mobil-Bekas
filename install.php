@@ -59,11 +59,30 @@ $db->exec("CREATE TABLE IF NOT EXISTS kriteria (
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+$db->exec("CREATE TABLE IF NOT EXISTS range_kriteria (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NULL,
+    k5_batas_1 DECIMAL(12,2) NOT NULL DEFAULT 30000,
+    k5_batas_2 DECIMAL(12,2) NOT NULL DEFAULT 50000,
+    k5_batas_3 DECIMAL(12,2) NOT NULL DEFAULT 70000,
+    k5_batas_4 DECIMAL(12,2) NOT NULL DEFAULT 90000,
+    k6_batas_1 SMALLINT UNSIGNED NOT NULL DEFAULT 2018,
+    k6_batas_2 SMALLINT UNSIGNED NOT NULL DEFAULT 2015,
+    k6_batas_3 SMALLINT UNSIGNED NOT NULL DEFAULT 2012,
+    k7_ya TINYINT UNSIGNED NOT NULL DEFAULT 5,
+    k7_tidak TINYINT UNSIGNED NOT NULL DEFAULT 3,
+    created_by INT NULL,
+    updated_by INT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY range_user_unique (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
 $db->exec("CREATE TABLE IF NOT EXISTS mobil (
     id INT AUTO_INCREMENT PRIMARY KEY,
     user_id INT NULL,
     id_jenis_mobil INT NOT NULL,
-    kode_alternatif VARCHAR(50) NOT NULL,
+    kode_alternatif VARCHAR(3) NOT NULL,
     nama_mobil VARCHAR(100) NOT NULL,
     merek VARCHAR(100) NOT NULL,
     tahun_produksi SMALLINT UNSIGNED NOT NULL,
@@ -162,6 +181,15 @@ tambahKolom('kriteria', 'updated_by', 'INT NULL');
 tambahKolom('mobil', 'created_by', 'INT NULL');
 tambahKolom('mobil', 'updated_by', 'INT NULL');
 
+$peringatanKode = (int) $db->query("SELECT COUNT(*) FROM mobil WHERE kode_alternatif IS NULL OR NOT (BINARY kode_alternatif REGEXP '^[A-Z][0-9]{2}$')")->fetchColumn();
+if ($peringatanKode === 0) {
+    $db->exec('ALTER TABLE mobil MODIFY kode_alternatif VARCHAR(3) NOT NULL');
+}
+
+if (!one('SELECT id FROM range_kriteria WHERE user_id IS NULL')) {
+    insertRow('range_kriteria', ['user_id' => null]);
+}
+
 foreach (['users', 'jenis_mobil', 'kriteria', 'mobil', 'hasil_perhitungan'] as $tabel) {
     if (columnExists($tabel, 'created_at')) {
         db()->exec('ALTER TABLE ' . $tabel . ' MODIFY created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -248,7 +276,8 @@ if ($jumlahMobil === 0) {
 }
 
 foreach (all('SELECT * FROM mobil') as $mobil) {
-    updateRow('mobil', hitungNilaiKriteria($mobil), 'id = ?', [$mobil['id']]);
+    $pemilik = $mobil['user_id'] === null ? null : (int) $mobil['user_id'];
+    updateRow('mobil', hitungNilaiKriteria($mobil, $pemilik), 'id = ?', [$mobil['id']]);
 }
 
 echo '<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Instalasi SPK MOORA</title>';
@@ -260,8 +289,11 @@ echo '<p class="text-secondary">Database <code>' . htmlspecialchars(DB_NAME, ENT
 echo '<ul class="small">';
 echo '<li>Struktur audit log &amp; riwayat perhitungan tersedia.</li>';
 echo '<li>Kata sandi dan peran pengguna yang sudah ada <strong>tidak ditimpa</strong>.</li>';
-echo '<li>Nilai kriteria K1–K7 dihitung otomatis dari data mobil.</li>';
+echo '<li>Nilai kriteria K1–K7 dihitung otomatis dari data mobil; ambang K5–K7 mengikuti range yang tersimpan.</li>';
 echo '<li>Kredensial demo sengaja tidak ditampilkan demi keamanan.</li>';
+if ($peringatanKode > 0) {
+    echo '<li class="text-danger">Ada ' . $peringatanKode . ' kode alternatif lama di luar pola [A-Z]##; kolom belum dipendekkan. Perbaiki datanya lalu jalankan instalasi ulang.</li>';
+}
 echo '</ul>';
 echo '<a class="btn btn-primary" href="index.php">Buka aplikasi</a>';
 echo '</div></div></div></body></html>';

@@ -140,6 +140,8 @@ function setErrors(array $errors): void
         'name', 'email', 'kode_jenis', 'nama_jenis', 'id_jenis_mobil', 'kode_alternatif',
         'nama_mobil', 'merek', 'tahun_produksi', 'harga_juta', 'kapasitas_mesin_cc',
         'kapasitas_penumpang', 'jarak_tempuh_km', 'transmisi', 'kepemilikan', 'asuransi',
+        'k5_batas_1', 'k5_batas_2', 'k5_batas_3', 'k5_batas_4',
+        'k6_batas_1', 'k6_batas_2', 'k6_batas_3', 'k7_ya', 'k7_tidak',
     ];
     for ($i = 1; $i <= 7; $i++) {
         $allowed[] = 'n' . $i;
@@ -302,8 +304,8 @@ function validasiMobil(?int $userId, ?int $ignoreId = null): array
     }
 
     $kode = trim((string) input('kode_alternatif'));
-    if ($kode === '' || mb_strlen($kode) > 50) {
-        $errors[] = 'Kode alternatif wajib diisi maksimal 50 karakter.';
+    if (!preg_match('/^[A-Z]\d{2}$/', $kode)) {
+        $errors[] = 'Kode alternatif wajib berupa 1 huruf kapital diikuti 2 angka (contoh: A01).';
     } else {
         $sql = 'SELECT id FROM mobil WHERE kode_alternatif = ? AND ' . ($userId === null ? 'user_id IS NULL' : 'user_id = ?');
         $params = [$kode];
@@ -360,7 +362,7 @@ function validasiMobil(?int $userId, ?int $ignoreId = null): array
     }
 
     if (!$errors) {
-        $data = array_merge($data, hitungNilaiKriteria($data));
+        $data = array_merge($data, hitungNilaiKriteria($data, $userId));
     }
 
     return ['data' => $data, 'errors' => $errors];

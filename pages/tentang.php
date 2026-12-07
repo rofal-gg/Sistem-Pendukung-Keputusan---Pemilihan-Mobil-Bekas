@@ -7,14 +7,15 @@ foreach ($kriteria as $k) {
     $total += (float) $k['bobot'];
 }
 
+$range = rangeKriteria(null);
 $aturan = [
     'K1' => ['Harga (juta rupiah)', 'Dipakai langsung. Semakin rendah harga, semakin baik (cost).'],
     'K2' => ['Tahun produksi', 'Dipakai langsung. Tahun lebih baru bernilai lebih besar.'],
     'K3' => ['Kapasitas mesin (cc)', 'Dipakai langsung. Kapasitas lebih besar bernilai lebih besar.'],
     'K4' => ['Kapasitas penumpang (orang)', 'Dipakai langsung. Kapasitas lebih besar bernilai lebih besar.'],
-    'K5' => ['Jarak tempuh (km)', 'Dikonversi terbalik: ≤30.000 = 5, ≤50.000 = 4, ≤70.000 = 3, ≤90.000 = 2, >90.000 = 1. Makin rendah km, makin besar nilainya.'],
-    'K6' => ['Tahun produksi', 'Dikonversi: ≥2018 = 5, ≥2015 = 4, ≥2012 = 3, <2012 = 2.'],
-    'K7' => ['Asuransi', 'Ya = 5, Tidak = 3.'],
+    'K5' => ['Jarak tempuh (km)', 'Dikonversi terbalik: ≤' . nf($range['k5_batas_1']) . ' = 5, ≤' . nf($range['k5_batas_2']) . ' = 4, ≤' . nf($range['k5_batas_3']) . ' = 3, ≤' . nf($range['k5_batas_4']) . ' = 2, >' . nf($range['k5_batas_4']) . ' = 1. Makin rendah km, makin besar nilainya.'],
+    'K6' => ['Tahun produksi', 'Dikonversi: ≥' . (int) $range['k6_batas_1'] . ' = 5, ≥' . (int) $range['k6_batas_2'] . ' = 4, ≥' . (int) $range['k6_batas_3'] . ' = 3, <' . (int) $range['k6_batas_3'] . ' = 2.'],
+    'K7' => ['Asuransi', 'Ya = ' . (int) $range['k7_ya'] . ', Tidak = ' . (int) $range['k7_tidak'] . '.'],
 ];
 
 $contohNilai = [
@@ -71,7 +72,8 @@ ob_start(); ?>
                     <p class="small">
                         Setiap mobil yang diinputkan menghasilkan tujuh nilai kriteria. K1–K4 diambil langsung dari
                         kolom yang diisi pada form, sedangkan K5–K7 dihitung otomatis dari jarak tempuh, tahun produksi,
-                        dan asuransi. Jenis dan bobot kriteria mengikuti jurnal acuan serta tidak dapat diubah.
+                        dan asuransi. Jenis dan bobot kriteria mengikuti jurnal acuan serta tidak dapat diubah,
+                        tetapi ambang konversi K5–K7 dapat diatur pada menu Range Kriteria (global oleh admin, override per pengguna).
                     </p>
                     <div class="table-responsive">
                         <table class="table table-modern small mb-0 align-top">
@@ -112,7 +114,7 @@ ob_start(); ?>
                     <p class="small mb-3">
                         Matriks keputusan <strong>X</strong> berisi baris alternatif mobil dan kolom K1–K7.
                         Nilai <em>x<sub>ij</sub></em> adalah nilai kriteria ke-<em>j</em> pada mobil ke-<em>i</em>.
-                        Untuk A01 Suzuki APV, barisnya adalah: 85, 2015, 1500, 7, 3, 4, 3.
+                        Untuk A01 Suzuki APV, dengan range awal barisnya adalah: 85, 2015, 1500, 7, 3, 4, 3.
                     </p>
                     <div class="p-3 border rounded-3 bg-light small mb-3">
                         <div class="fw-semibold mb-2">Penyebut normalisasi per kolom</div>
@@ -202,9 +204,9 @@ ob_start(); ?>
         <div class="card-body p-4 pt-3">
             <p class="footer-note small mb-0">
                 Angka pada tabel dibulatkan menjadi enam desimal; Yi dihitung dari nilai penuh sebelum pembulatan.
-                Pada contoh ini K5 = 3 karena jarak tempuh 60.000 km masuk rentang ≤70.000 km, K6 = 4 karena tahun produksi 2015,
-                dan K7 = 3 karena mobil tidak berasuransi. Penjumlahan kontribusi yang sudah dibulatkan dapat berbeda beberapa digit
-                terakhir dari Yi yang ditampilkan.
+                Contoh angka di atas memakai range awal: K5 = 3 karena jarak tempuh 60.000 km masuk rentang ≤70.000 km, K6 = 4 karena tahun produksi 2015,
+                dan K7 = 3 karena mobil tidak berasuransi. Nilai pada tabel aturan dan contoh dapat berubah bila range diubah di menu Range Kriteria.
+                Penjumlahan kontribusi yang sudah dibulatkan dapat berbeda beberapa digit terakhir dari Yi yang ditampilkan.
             </p>
         </div>
     </div>

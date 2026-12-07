@@ -11,7 +11,7 @@ ob_start(); ?>
 <div class="d-flex justify-content-between align-items-end mb-3">
     <div>
         <h5 class="section-title mb-1">Kriteria &amp; Bobot</h5>
-        <p class="text-secondary small mb-0">Nilai mengikuti jurnal acuan dan tidak dapat diubah.</p>
+        <p class="text-secondary small mb-0">Nama, jenis, dan bobot mengikuti jurnal acuan dan tidak dapat diubah. Ambang konversi K5–K7 diatur di menu Range Kriteria.</p>
     </div>
     <span class="badge badge-benefit rounded-pill">Terkunci</span>
 </div>

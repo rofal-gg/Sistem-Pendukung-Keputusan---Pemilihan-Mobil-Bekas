@@ -6,6 +6,7 @@ Fitur utama:
 
 - Manajemen data mobil, jenis mobil, dan kriteria (bobot + jenis `benefit`/`cost`).
 - Perhitungan MOORA otomatis dengan 7 kriteria (K1–K7) dan penyimpanan riwayat perhitungan.
+- Ambang konversi K5–K7 dapat diatur lewat halaman web: global oleh admin, dengan override per pengguna.
 - Tampilan hasil, peringkat, dan detail tahapan normalisasi.
 - Peran pengguna: **admin** (mengelola data & melihat audit) dan **pengguna** (mengelola data sendiri & menghitung).
 - CSRF protection, password hash bcrypt, penguncian akun setelah gagal login, cookie "ingat saya", dan audit log.
@@ -85,18 +86,20 @@ Masuk dengan akun admin, lalu:
 1. **Jenis Mobil** (`admin/jenis-mobil`) — tambah/edit/hapus kategori (Sedan, SUV, MPV, Hatchback).
 2. **Mobil** (`admin/mobil`) — kelola seluruh data alternatif mobil beserta nilai kriteria K1–K7.
 3. **Kriteria** (`admin/kriteria`) — atur nama, jenis (`benefit`/`cost`), dan bobot kriteria. Total bobot disarankan = 1.
-4. **Perhitungan** (`admin/perhitungan`) — jalankan perhitungan MOORA untuk data mobil publik.
-5. **Riwayat** (`admin/riwayat`) — lihat hasil perhitungan yang pernah dijalankan.
-6. **Pengguna** (`admin/pengguna`) — kelola akun & peran.
-7. **Audit** (`admin/audit`) — lihat jejak aktivitas (login, perubahan data, perhitungan, error).
+4. **Range Kriteria** (`admin/range-kriteria`) — ubah ambang konversi K5–K7 secara global; nilai K5–K7 semua mobil dihitung ulang otomatis.
+5. **Perhitungan** (`admin/perhitungan`) — jalankan perhitungan MOORA untuk data mobil publik.
+6. **Riwayat** (`admin/riwayat`) — lihat hasil perhitungan yang pernah dijalankan.
+7. **Pengguna** (`admin/pengguna`) — kelola akun & peran.
+8. **Audit** (`admin/audit`) — lihat jejak aktivitas (login, perubahan data, perhitungan, error).
 
 ### 3.4 Pengguna
 
 1. Daftar/masuk, lalu buka **Dashboard** (`saya`).
-2. **Mobil Saya** (`saya/mobil`) — tambah/edit/hapus data mobil milik sendiri.
-3. **Perhitungan** (`saya/perhitungan`) — jalankan MOORA untuk data mobil Anda.
-4. **Hasil** (`saya/hasil`) — lihat peringkat dan detail perhitungan.
-5. **Riwayat** (`saya/riwayat`) — arsip perhitungan sebelumnya.
+2. **Mobil Saya** (`saya/mobil`) — tambah/edit/hapus data mobil milik sendiri; kode alternatif wajib berpolakan `[A-Z]##` (mis. `A01`).
+3. **Range Kriteria** (`saya/range-kriteria`) — atur ambang konversi K5–K7 sendiri atau kembali ke range global.
+4. **Perhitungan** (`saya/perhitungan`) — jalankan MOORA untuk data mobil Anda.
+5. **Hasil** (`saya/hasil`) — lihat peringkat dan detail perhitungan.
+6. **Riwayat** (`saya/riwayat`) — arsip perhitungan sebelumnya.
 
 > Data mobil publik (`user_id = NULL`) dan data mobil pengguna dipisah. Perhitungan admin memakai data publik; perhitungan pengguna hanya memakai data miliknya sendiri.
 
@@ -121,7 +124,7 @@ Untuk setiap kriteria ke-`i` (i = 1..7):
 
 3. Alternatif diurutkan dari **Yi terbesar** (peringkat 1 = terbaik).
 
-Nilai K1–K4 diambil langsung dari data mobil (harga, tahun produksi, kapasitas mesin, kapasitas penumpang). Nilai K5–K7 dihitung otomatis oleh `hitungNilaiKriteria()` di `nilai_kriteria.php` dari jarak tempuh, tahun produksi, dan status asuransi.
+Nilai K1–K4 diambil langsung dari data mobil (harga, tahun produksi, kapasitas mesin, kapasitas penumpang). Nilai K5–K7 dihitung otomatis oleh `hitungNilaiKriteria()` di `nilai_kriteria.php` dari jarak tempuh, tahun produksi, dan status asuransi. Ambang konversinya tidak hardcode: dibaca dari tabel `range_kriteria` (baris `user_id = NULL` untuk global, baris per pengguna sebagai override). Setiap perubahan range langsung menghitung ulang `n5`–`n7` mobil yang bersangkutan, tanpa mengubah riwayat perhitungan lama.
 
 Setiap perhitungan menyimpan `input_hash` dan `input_snapshot` (data + tahapan normalisasi) di tabel `calculation_run`, sehingga detail perhitungan lama tetap bisa dilihat.
 

@@ -18,6 +18,7 @@
             <a class="<?= str_starts_with($r, 'admin/jenis-mobil') ? 'active' : '' ?>" href="<?= e(u('admin/jenis-mobil')) ?>"><i class="bi bi-tags"></i> Jenis Mobil</a>
             <a class="<?= str_starts_with($r, 'admin/mobil') ? 'active' : '' ?>" href="<?= e(u('admin/mobil')) ?>"><i class="bi bi-car-front"></i> Mobil Publik</a>
             <a class="<?= $r === 'admin/kriteria' ? 'active' : '' ?>" href="<?= e(u('admin/kriteria')) ?>"><i class="bi bi-list-check"></i> Kriteria</a>
+            <a class="<?= $r === 'admin/range-kriteria' ? 'active' : '' ?>" href="<?= e(u('admin/range-kriteria')) ?>"><i class="bi bi-sliders2"></i> Range Kriteria</a>
             <a class="<?= str_starts_with($r, 'admin/perhitungan') ? 'active' : '' ?>" href="<?= e(u('admin/perhitungan')) ?>"><i class="bi bi-calculator"></i> Hitung MOORA</a>
             <a class="<?= str_starts_with($r, 'admin/riwayat') ? 'active' : '' ?>" href="<?= e(u('admin/riwayat')) ?>"><i class="bi bi-clock-history"></i> Riwayat</a>
             <a class="<?= $r === 'admin/pengguna' ? 'active' : '' ?>" href="<?= e(u('admin/pengguna')) ?>"><i class="bi bi-people"></i> Pengguna</a>
@@ -25,6 +26,7 @@
         <?php else: ?>
             <a class="<?= $r === 'saya' ? 'active' : '' ?>" href="<?= e(u('saya')) ?>"><i class="bi bi-grid-1x2"></i> Dashboard</a>
             <a class="<?= str_starts_with($r, 'saya/mobil') ? 'active' : '' ?>" href="<?= e(u('saya/mobil')) ?>"><i class="bi bi-car-front"></i> Mobil Saya</a>
+            <a class="<?= $r === 'saya/range-kriteria' ? 'active' : '' ?>" href="<?= e(u('saya/range-kriteria')) ?>"><i class="bi bi-sliders2"></i> Range Kriteria</a>
             <a class="<?= str_starts_with($r, 'saya/perhitungan') ? 'active' : '' ?>" href="<?= e(u('saya/perhitungan')) ?>"><i class="bi bi-calculator"></i> Hitung MOORA</a>
             <a class="<?= str_starts_with($r, 'saya/hasil') ? 'active' : '' ?>" href="<?= e(u('saya/hasil')) ?>"><i class="bi bi-trophy"></i> Hasil Saya</a>
             <a class="<?= $r === 'saya/riwayat' ? 'active' : '' ?>" href="<?= e(u('saya/riwayat')) ?>"><i class="bi bi-clock-history"></i> Riwayat</a>
